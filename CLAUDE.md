@@ -15,10 +15,18 @@
 - **Ambiente usado nas fichas:** Python 3.14.7 e scikit-learn 1.9.1, em Jupyter/VS Code (`.venv`).
 - **Língua:** responde sempre em **português de Portugal**. O código usa nomes em português, como nas fichas.
 
-### Divisão do trabalho
+### Divisão do trabalho (atualizada a 26/12; detalhe em `PLANO_TAREFAS.md`)
 
 | | Henrique | David | Eduardo |
 |---|---|---|---|
+| Fase 1 | Verificações estruturais, auditoria, registo de decisões ✅, Figura 1 | Figuras 2 e 5 | Figuras 3 e 4 (correções), síntese |
+| Base comum | `criar_preparacao()` (6.1) | Métricas, custo, taxa (6.2); regra do grupo (6.3); 3 referências (6.4) | README.txt; relatório (problema, dados, protocolo) |
+| Modelos | Árvore de decisão (2) | Random Forest (2) | MLP (2) |
+| Tarefa difícil | Experiência controlada | Limiares, seleção, desempates | Análise de erros, ajuste final, teste |
+| Fim | Juntar tudo, verificações, ZIP | — | — |
+| Revê | David | Eduardo | Henrique |
+
+---|---|---|---|
 | Fase 1 | Verificações estruturais, auditoria, Figura 1 | Figuras 2 e 5 | Figuras 3 e 4, síntese |
 | Base comum | `Pipeline` + `ColumnTransformer` | Métricas, custo, taxa; 3 referências | — |
 | Modelos | Árvore de decisão | Random Forest | MLP |
@@ -67,23 +75,27 @@ Por isso, o assistente deve:
 
 ## 3. O que se pode usar
 
+> Lista verificada a 26/12 contra as fichas P4–P12 e o enunciado. Três níveis: ✅ dado nas aulas · ⚠️ exceção justificada · ❌ não se usa.
+
 ### 3.1 Bibliotecas permitidas
-Só **pandas**, **numpy**, **matplotlib** e **scikit-learn**, mais `pathlib`, `warnings` e `inspect` da biblioteca padrão.
+Só **pandas**, **numpy**, **matplotlib** e **scikit-learn**, mais `pathlib`, `sys`, `warnings` e `inspect` da biblioteca padrão.
 ❌ Proibido: seaborn, plotly, statsmodels, scipy (diretamente), imbalanced-learn, xgboost, lightgbm, tensorflow/keras, pytorch.
 
-### 3.2 Pandas e NumPy (Fichas 4 e 7)
-- **Leitura e inspeção:** `read_csv`, `shape`, `dtypes`, `info()`, `head()`, `describe()`.
-- **Omissões e contagens:** `isna().sum()`, `isna().mean()`, `value_counts(dropna=False)`, `duplicated()`, `nunique()`.
-- **Seleção e filtros:** `loc` / `iloc`, máscaras com `&` e `|`, cada condição entre parênteses.
-- **Agregação:** `groupby(...).mean()` / `.size()` / `.agg()`, `pd.crosstab`.
-- **Transformação:** `sort_values`, `copy()`, `fillna(mediana)` (só na experiência da Fig. 3, numa cópia), `dropna(subset=[...])` (só para desenhar um gráfico), `merge`, `concat`, `map`.
-- **NumPy:** operações vetoriais, `np.nan`, `np.isclose`, `np.array_equal`.
+### 3.2 Python, pandas e NumPy ✅ (P1, P2, P4, P7–P12)
+- **Python:** listas, dicionários, `set`, `for`, `if`, `len`, `range`, `append`, `in` / `not in`, `assert`, f-strings (`:.1f`, `:.1%`), `%`, `round`, `.items()`, `def` / `return`.
+- **Leitura e inspeção:** `pd.read_csv`, `.shape`, `.dtypes`, `.info()`, `.head()`, `.columns.tolist()`.
+- **Omissões e contagens:** `.isna().sum()`, `.isna().mean()`, `.value_counts()`, `.value_counts().to_dict()`, `.duplicated()`, `.duplicated(subset=[...])`.
+- **Seleção:** `df["coluna"]`, `df[lista]`, `.loc[...]`, máscaras com `<`, `>`, `==`, `!=`, `&` e `|` (cada condição entre parênteses).
+- **Transformação:** `.copy()`, `.dropna(subset=[...])`, `.fillna(...)`, `.drop(columns=[...])`, `.sort_values(..., ascending=False)`, `.tolist()`, `.sum(axis=1)`, `df["nova"] = ...`.
+- **Agregação:** `.groupby(...).mean()`, `.groupby(...).size()`, `pd.crosstab`, `.reindex`, `.mean()`.
+- **Construção:** `pd.DataFrame({...})`, `pd.concat([a, b])` (só para **juntar linhas**).
+- **NumPy:** `np.nan`, operações vetoriais, indexação 2D `matriz[0, 1]`.
 - **Regra:** não usar ciclos por linha quando há uma operação vetorial.
 
-### 3.3 Matplotlib (Ficha 8)
+### 3.3 Matplotlib ✅ (P8, P10–P12)
 - **Figuras:** `fig, ax = plt.subplots(..., figsize=..., layout="constrained")`; vários painéis com `plt.subplots(1, 2)` / `(2, 2)` e `sharex` / `sharey`.
-- **Tipos de gráfico:** `ax.bar`, `ax.barh`, `ax.hist(bins=...)`, `ax.boxplot`, `ax.scatter`, `ax.plot` (só para sequências, como curvas de perda).
-- **Texto e eixos:** `set_title`, `set_xlabel`, `set_ylabel`, `set_ylim(0, ...)`, `legend`, `ax.text` (para anotar `n`), `savefig(dpi=150, bbox_inches="tight")`.
+- **Tipos de gráfico:** `ax.bar`, `ax.barh`, `ax.hist(bins=..., edgecolor=...)`, `ax.plot` (só para sequências, como curvas de perda), `df.plot.bar` / `.barh`.
+- **Texto e eixos:** `set_title`, `set_xlabel`, `set_ylabel`, `set_xticks`, `set_ylim(0, ...)`, `legend`, `ax.text` (para anotar `n`), `plt.show()`.
 
 ### 3.4 scikit-learn: só o que apareceu nas Fichas 9–12
 
@@ -114,11 +126,40 @@ Só **pandas**, **numpy**, **matplotlib** e **scikit-learn**, mais `pathlib`, `w
 - ❌ Calcular medianas, categorias ou escalas com validação ou teste durante a comparação.
 - ❌ Usar `urgente` para preencher atributos.
 - ❌ Esconder avisos com `warnings.filterwarnings("ignore")`. Os avisos do MLP **registam-se e analisam-se**.
+- ❌ Decidir com `predict()`: decide-se sempre com `predict_proba` e o limiar.
+- ❌ `fit` de transformadores ou modelos na validação ou no teste (exceção: ajuste final da 8.2, em treino + validação).
+- ❌ Olhar para o teste antes do fim; usar `urgente` ou `id_pedido` como entradas; apagar linhas da validação ou do teste; apagar extremos ou linhas com omissões no treino; preencher NaN com zero ou `"nao"`; mudar a semente pelo resultado; alterar os CSV originais.
+- ❌ Menos de 6 ou mais de 9 configurações, ou menos de 2 por família.
 
-### 3.6 Zona cinzenta (permitido, mas justificar no notebook)
-- **`class_weight="balanced"` (árvore/RF) e `compute_sample_weight` (MLP):** foram dados na P12. Mudar isto **é uma configuração nova** e conta para o limite de 9. Os pesos calculam-se **só** com os `y` usados no `fit`.
-- **`early_stopping=True` no MLP:** apareceu na P11, mas separa internamente uma parte do treino. Se for usado, deve ficar explicado. Por defeito, preferir `early_stopping=False` como na P12.
-- **Variáveis derivadas** (por exemplo, um indicador de omissão): é permitido se for feito **dentro do Pipeline** com `FunctionTransformer`, como na P12, sem aprender estatísticas. Conta como alteração de preparação.
+### 3.6 ⚠️ Exceções (não estão nas fichas ou são zona cinzenta; usam-se com justificação no notebook)
+
+| O quê | Porque se pode usar | Onde |
+|---|---|---|
+| `ax.boxplot` | o enunciado exige *"caixas de bigodes"* | Figs. 3 e 4 |
+| `.median()` | o enunciado exige *"a mediana dos valores observados"* | Fig. 3 |
+| `pd.merge` | o `teste.csv` não traz `urgente`; os rótulos juntam-se por `id_pedido` | **só** na 8.2 |
+| `class_weight="balanced"` / `compute_sample_weight` | dado na P12; **é uma configuração nova** e conta para o limite de 9; pesos só com os `y` do `fit` | só se o grupo decidir |
+| `early_stopping=True` no MLP | apareceu na P11, mas separa internamente parte do treino; **por defeito `False`**, como na P12 | só se justificado |
+| `SimpleImputer(strategy="constant")` | dado na P12; **não se usa**: o grupo escolheu `most_frequent` (registo 4.4) | — |
+| Variáveis derivadas com `FunctionTransformer` | dado na P12, dentro do Pipeline, sem aprender estatísticas; conta como alteração de preparação | só se o grupo decidir |
+
+### 3.7 ❌ Não foi dado nas fichas (usar a alternativa)
+
+| Não usar | Usar em vez disso |
+|---|---|
+| `.describe()` | `.mean()`, `.median()`, `groupby(...).mean()` |
+| `.nunique()` | `len(set(...))` |
+| `.isin(...)` e `~` | máscaras com `==` e `\|` |
+| `.quantile(...)` | não é preciso: a caixa de bigodes calcula os quartis |
+| `.agg(...)` | `groupby(...).mean()` / `.size()` em separado |
+| `.value_counts(normalize=True)` / `(dropna=False)` | `value_counts()` a dividir por `len(...)`; NaN com `isna().sum()` |
+| `.min()` / `.max()` como métodos | `sort_values(...).head(...)` ou valores fixos do domínio |
+| `pd.concat(..., axis=1, keys=...)` | prints separados |
+| `enumerate` com desempacotamento duplo, expressões geradoras, list comprehensions complicadas | `for` simples com `append` |
+| `lista1 + lista2` | escrever a lista à mão |
+| `Path("pasta") / "ficheiro"` | `Path("pasta/" + ficheiro)` |
+| formatação `:<14` | f-string simples |
+| `iloc`, `ax.scatter`, `savefig`, `map`, `np.isclose` | não confirmados nas fichas: **perguntar antes de usar** |
 
 ---
 
@@ -195,7 +236,7 @@ Só **pandas**, **numpy**, **matplotlib** e **scikit-learn**, mais `pathlib`, `w
       if padronizar:
           etapas_num.append(("escala", StandardScaler()))
       ramo_cat = Pipeline([
-          ("imputar", SimpleImputer(strategy="most_frequent")),  # ou "constant", fill_value="em_falta"
+          ("imputar", SimpleImputer(strategy="most_frequent")),  # decidido no registo 4.4
           ("codificar", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
       ])
       return ColumnTransformer([
