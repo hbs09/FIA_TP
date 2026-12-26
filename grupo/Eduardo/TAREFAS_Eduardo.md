@@ -7,7 +7,7 @@
 | # | Tarefa | Secção no notebook | Tempo estimado |
 |---|---|---|---|
 | 1 | Corrigir as Figuras 3 e 4 | 5.3 e 5.4 | 45 min |
-| 2 | Duas configurações MLP | 7.1 (MLP) | 1 h 30 |
+| 2 | Duas configurações MLP (**ver revisão 2-A**) | 7.1 (MLP) | 1 h 30 |
 | 3 | Relatório: problema/PEAS, dados/auditoria, protocolo/preparação | relatório | 1 h 30 |
 | 4 | README.txt | entrega | 20 min |
 | — | *Mais tarde:* síntese (5.6), análise de erros (8.1), ajuste final e teste (8.2) | — | quando houver as dependências |
@@ -239,6 +239,23 @@ Repete para **M2** (`(16,)`), com nomes `mlp_m2`, `prob_treino_m2`, `prob_val_m2
 - comparação treino vs validação a 0,5 (sinais de sobreajustamento? Aula 7);
 - se houve aviso de convergência e o que significa;
 - número de parâmetros de cada rede: (n + 1) · m por camada (Aula 10). Para saber `n` (entradas depois do one-hot): `mlp_m1.named_steps["preparacao"].get_feature_names_out()`.
+
+---
+
+## 2-A. Revisão do `mlp.ipynb` (26/12, 17:05) — corrigir antes de continuar
+
+O `grupo/Eduardo/mlp.ipynb` é um início, mas foge às instruções da secção 2. O que está **bem**: `early_stopping=False`, `random_state=SEED`, `padronizar=True` e a ideia de registar o `n_iter_`.
+
+| # | Problema | Porque é um problema | O que fazer |
+|---|---|---|---|
+| 1 | Nunca foi executado | sem saídas não há resultados para verificar | correr no kernel `.venv` |
+| 2 | `compute_sample_weight("balanced")` em todas as configurações | zona cinzenta: na P12 aparece só como *"possibilidade para melhorar"*, comparada uma alteração de cada vez; muda a comparação com a árvore e a RF, que não têm pesos; não foi combinado | **tirar os pesos**; se o grupo os quiser testar, é uma configuração **extra** (conta para o limite de 9) |
+| 3 | Configurações `(8,)` e `(32, 16)`, `max_iter=500`, sem `alpha`, `n_iter_no_change`, `tol` | o plano fixou M1 `(8,)` e M2 `(16,)` com `alpha=0.01`, `max_iter=800`, `n_iter_no_change=25`, `tol=0.001` (base da P12); `(32, 16)` são duas camadas e muitos mais parâmetros | usar M1 e M2 da tabela 2.1 |
+| 4 | `warnings.catch_warnings(record=True)`, `simplefilter`, `[str(a.message) for a in registo]` | não aparecem em nenhuma ficha; a P11 só diz que o aviso *"exige análise"*; list comprehension também não foi dada | deixar o aviso aparecer na saída (sem o esconder) e confirmar com `n_iter_`: se for igual a `max_iter`, não convergiu |
+| 5 | `NUMERICAS + CATEGORICAS` | concatenação de listas, que o grupo decidiu não usar; e fica com ordem diferente de `ATRIBUTOS` | `treino[ATRIBUTOS]` |
+| 6 | Notebook à parte, que relê os dados e redefine tudo | não tem as secções 1–4, `ATRIBUTOS`, `X_val`, `y_val` | trabalhar no `TP1_Eduardo.ipynb` (secção 0 deste ficheiro) |
+| 7 | Falta a parte principal | não há probabilidades com `classes_` + `assert`, nem `prob_val_m1` / `prob_val_m2`, log-loss e métricas de treino/validação a 0,5 | seguir a secção 2.3 |
+| 8 | `criar_preparacao` copiada à mão | a versão oficial já está no principal (6.1, com `ramo_num`) | copiar a oficial e **apagar a cópia temporária** da secção 2.2 (fica só o `custo_temporario` até o David entregar a 6.2) |
 
 ---
 
